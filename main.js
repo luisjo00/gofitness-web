@@ -4,15 +4,10 @@
 /* ===== DATOS DEL GIMNASIO (edita aquí) ===== */
 const GYM = {
   nombre: 'Go Fitness',
-  whatsapp: '573134308017',            // CAMBIAR por el WhatsApp del gimnasio (hoy apunta a LuHome)
-  mensaje: 'Hola, vi la página de Go Fitness y quiero reservar mi clase de prueba gratis.',
+  whatsapp: '573178171123',            // público: teléfono de la ficha de Google (cuenta WhatsApp Business)
+  mensaje: 'Hola, vi una propuesta de página web de Go Fitness y quiero preguntar por los planes y el horario.',
   mapa: 'https://www.google.com/maps?q=7.8338545,-72.5019391',
-  instagram: 'https://www.instagram.com/',   // CAMBIAR por el perfil real
-  // Horario por día (0 = domingo). null = cerrado. CONFIRMAR con Fabián.
-  horario: {
-    1: ['5:00 a. m.', '10:00 p. m.'], 2: ['5:00 a. m.', '10:00 p. m.'], 3: ['5:00 a. m.', '10:00 p. m.'],
-    4: ['5:00 a. m.', '10:00 p. m.'], 5: ['5:00 a. m.', '10:00 p. m.'], 6: ['6:00 a. m.', '2:00 p. m.'], 0: null,
-  },
+  instagram: 'https://www.instagram.com/gofitnesspatios/',
 };
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,32 +28,6 @@ const burger = document.getElementById('burger'), menu = document.getElementById
 burger.addEventListener('click', () => { const open = menu.classList.toggle('open'); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; });
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.remove('open'); document.body.style.overflow = ''; }));
 
-/* ---- horario: marcar hoy y estado abierto/cerrado ---- */
-(function horario() {
-  const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-  const box = document.getElementById('hours'); if (!box) return;
-  const hoy = new Date().getDay();
-  const orden = [1, 2, 3, 4, 5, 6, 0];
-  box.innerHTML = orden.map(d => { const h = GYM.horario[d]; return `<div class="${d === hoy ? 'today' : ''}"><span>${dias[d]}</span><span>${h ? h[0] + ' – ' + h[1] : 'Cerrado'}</span></div>`; }).join('');
-  const st = document.getElementById('open-now'); if (!st) return;
-  const h = GYM.horario[hoy];
-  const to24 = (s) => { const m = s.match(/(\d+):(\d+)\s*(a|p)/); let hh = +m[1]; if (m[3] === 'p' && hh !== 12) hh += 12; if (m[3] === 'a' && hh === 12) hh = 0; return hh * 60 + (+m[2]); };
-  const now = new Date(); const mins = now.getHours() * 60 + now.getMinutes();
-  const abierto = h && mins >= to24(h[0]) && mins < to24(h[1]);
-  st.classList.toggle('on', !!abierto);
-  st.querySelector('span').textContent = abierto ? `Abierto ahora · cierra a las ${h[1]}` : h ? `Cerrado ahora · abre a las ${h[0]}` : 'Hoy cerrado · abre el lunes';
-})();
-
-/* ---- tarjetas con inclinación 3D ---- */
-document.querySelectorAll('.plan').forEach(card => {
-  if (reduced || !matchMedia('(hover: hover)').matches) return;
-  card.addEventListener('mousemove', (e) => {
-    const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    card.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
-  });
-  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-});
-
 /* ---- animaciones de scroll (GSAP) ---- */
 (function anim() {
   if (!window.gsap || reduced) { document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; }); return; }
@@ -68,11 +37,6 @@ document.querySelectorAll('.plan').forEach(card => {
   });
   document.querySelectorAll('.zona img').forEach(img => {
     gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, scrub: true, start: 'top bottom', end: 'bottom top' } });
-  });
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const target = parseFloat(el.dataset.count); const dec = (el.dataset.dec || '0') | 0; const suf = el.dataset.suffix || '';
-    const o = { v: 0 };
-    gsap.to(o, { v: target, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 95%' }, onUpdate: () => { el.textContent = o.v.toFixed(dec).replace('.', ',') + suf; } });
   });
 })();
 
@@ -123,8 +87,10 @@ document.querySelectorAll('.plan').forEach(card => {
   pts.setAttribute('position', new THREE.BufferAttribute(arr, 3));
   const dust = new THREE.Points(pts, new THREE.PointsMaterial({ color: 0xffd9c9, size: .035, transparent: true, opacity: .55 })); scene.add(dust);
 
-  const target = { x: 0, y: 0 }; let visible = true;
-  const resize = () => { const w = holder.clientWidth, h = holder.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const mobile = w < 760; group.position.set(mobile ? 0.3 : 2.4, mobile ? 1.5 : .4, 0); group.scale.setScalar(mobile ? .55 : 1); };
+  const target = { x: 0, y: 0 }; let visible = true, baseY = .4;
+  const resize = () => { const w = holder.clientWidth, h = holder.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const half = 2.58 * camera.aspect;
+    if (w <= 1000) { baseY = 1.4; group.scale.setScalar(Math.min(.42, half * .34)); group.position.set(0, baseY, 0); }
+    else { baseY = .4; group.scale.setScalar(Math.min(.6, half * .14)); group.position.set(half * .64, baseY, 0); } };
   resize(); window.addEventListener('resize', resize);
   window.addEventListener('pointermove', (e) => { target.x = (e.clientX / window.innerWidth - .5); target.y = (e.clientY / window.innerHeight - .5); }, { passive: true });
   if ('IntersectionObserver' in window) new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(holder);
@@ -133,7 +99,7 @@ document.querySelectorAll('.plan').forEach(card => {
     requestAnimationFrame(frame);
     if (!visible) return;
     const t = clock.getElapsedTime();
-    if (!reduced) { group.rotation.y += .0045 + (target.x * .35 - group.rotation.y + -.6) * .0 ; group.rotation.x = .35 + Math.sin(t * .6) * .06 + target.y * .25; group.rotation.z = .22 + target.x * .18; group.position.y += (((holder.clientWidth < 760) ? 1.5 : .4) + Math.sin(t * .9) * .18 - group.position.y) * .05; dust.rotation.y = t * .02; }
+    if (!reduced) { group.rotation.y += .0045 + (target.x * .35 - group.rotation.y + -.6) * .0 ; group.rotation.x = .35 + Math.sin(t * .6) * .06 + target.y * .25; group.rotation.z = .22 + target.x * .18; group.position.y += (baseY + Math.sin(t * .9) * .1 - group.position.y) * .05; dust.rotation.y = t * .02; }
     renderer.render(scene, camera);
   };
   if (reduced) { renderer.render(scene, camera); } else frame();
