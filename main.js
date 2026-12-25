@@ -4,8 +4,8 @@
 /* ===== DATOS DEL GIMNASIO (edita aquí) ===== */
 const GYM = {
   nombre: 'Go Fitness',
-  whatsapp: '573178171123',            // público: teléfono de la ficha de Google (cuenta WhatsApp Business)
-  mensaje: 'Hola, vi una propuesta de página web de Go Fitness y quiero preguntar por los planes y el horario.',
+  whatsapp: '573134308017',            // WhatsApp de Luis (decisión suya, 24-dic-2026)
+  mensaje: 'Hola Luis, vi la propuesta de página web de Go Fitness y quiero saber más.',
   mapa: 'https://www.google.com/maps?q=7.8338545,-72.5019391',
   instagram: 'https://www.instagram.com/gofitnesspatios/',
 };
